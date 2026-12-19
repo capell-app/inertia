@@ -9,6 +9,7 @@ use Capell\Core\Facades\CapellCore;
 use Capell\Inertia\Providers\InertiaServiceProvider;
 use Capell\LayoutBuilder\LayoutBuilderServiceProvider;
 use Capell\Tests\Packages\PackagesTestCase;
+use Capell\Tests\Support\ManifestProviders;
 use Composer\Autoload\ClassLoader;
 use Illuminate\Foundation\Application;
 use Inertia\Middleware;
@@ -65,7 +66,7 @@ abstract class InertiaTestCase extends PackagesTestCase
     {
         return [
             ...parent::getPackageProviders($app),
-            LayoutBuilderServiceProvider::class,
+            ...ManifestProviders::for('layout-builder'),
             ApiServiceProvider::class,
             InertiaServiceProvider::class,
         ];
