@@ -10,12 +10,12 @@ Each page goes to the browser with its title and content, its meta tags, its lan
 
 - **Price and availability:** Check current availability and price on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/inertia).
 - **Licence:** Check the licence terms on the [Capell Marketplace listing](https://capell.app/marketplace/extensions/inertia).
-- **Requires:** `PHP ^8.4`, `capell-app/api ^1.0`, `capell-app/core ^1.0.87`, `capell-app/frontend ^1.0`, `inertiajs/inertia-laravel ^3.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-package-tools ^1.14.1`.
-- **Install:** `composer require capell-app/inertia:@beta`.
+- **Requires:** `PHP ^8.4`, `capell-app/api ^1.0`, `capell-app/core ^1.0.98`, `capell-app/frontend ^1.0`, `inertiajs/inertia-laravel ^3.0`, `lorisleiva/laravel-actions ^2.8`, `spatie/laravel-package-tools ^1.14.1`.
+- **Install:** Not on Packagist yet, so Composer cannot install it.
 
 ## Quick Start
 
-1. Install the package: `composer require capell-app/inertia:@beta`.
+1. Wait until the package is on Packagist. Composer cannot install it yet.
 2. Verify the package provider and manifest contributions are registered in the host app.
 
 ## For Developers
@@ -28,7 +28,7 @@ The adapter registry and typed Actions centralize page props, component resoluti
 
 ## Limits And Pitfalls
 
-- Install the required Capell packages at the versions in `composer.json`: `capell-app/api ^1.0`, `capell-app/core ^1.0.87`, `capell-app/frontend ^1.0`.
+- Install the required Capell packages at the versions in `composer.json`: `capell-app/api ^1.0`, `capell-app/core ^1.0.98`, `capell-app/frontend ^1.0`.
 - Keep public Blade and cached HTML free of authoring markers, model IDs, permissions, signed editor URLs, and lazy database queries.
 
 ## Screens And Workflow

@@ -5,7 +5,7 @@
         "default": {
             "source": {
                 "ref": "HEAD",
-                "commit": "adac26b4ce1e9e1de545f68a1ff272ff73111696",
+                "commit": "c77d318185c68e19312b28a8927afc67ad8b44b7",
                 "providers": {
                     "Providers/InertiaServiceProvider.php": "0ba3ec69a83fce7e7a72c87cdda0d9b2f21737f1e14aef7cc3ec4df066ef859a"
                 },
@@ -160,7 +160,11 @@
                 "listeners-positions": {
                     "Illuminate\\Foundation\\Http\\Events\\RequestHandled": [
                         {
-                            "after": null,
+                            "after": [
+                                "<package:admin>/src/Providers/AdminServiceProvider.php",
+                                "static Capell\\Admin\\Providers\\AdminServiceProvider(Illuminate\\Foundation\\Http\\Events\\RequestHandled $event):",
+                                []
+                            ],
                             "before": [
                                 "<vendor>/spatie/laravel-ray/src/Watchers/RequestWatcher.php",
                                 "Spatie\\LaravelRay\\Watchers\\RequestWatcher(Illuminate\\Foundation\\Http\\Events\\RequestHandled $event): bound=Spatie\\LaravelRay\\Watchers\\RequestWatcher",
@@ -400,7 +404,11 @@
                 "listeners-positions": {
                     "Illuminate\\Foundation\\Http\\Events\\RequestHandled": [
                         {
-                            "after": null,
+                            "after": [
+                                "<package:admin>/src/Providers/AdminServiceProvider.php",
+                                "static Capell\\Admin\\Providers\\AdminServiceProvider(Illuminate\\Foundation\\Http\\Events\\RequestHandled $event):",
+                                []
+                            ],
                             "before": [
                                 "<vendor>/spatie/laravel-ray/src/Watchers/RequestWatcher.php",
                                 "Spatie\\LaravelRay\\Watchers\\RequestWatcher(Illuminate\\Foundation\\Http\\Events\\RequestHandled $event): bound=Spatie\\LaravelRay\\Watchers\\RequestWatcher",

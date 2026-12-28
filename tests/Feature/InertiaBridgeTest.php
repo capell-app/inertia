@@ -30,10 +30,11 @@ use Illuminate\Testing\TestResponse;
 use Inertia\Ssr\Gateway;
 
 use function Pest\Laravel\get;
+use function Pest\Laravel\head;
 
 use Symfony\Component\HttpFoundation\Response;
 
-require_once dirname(__DIR__) . '/InertiaTestCase.php';
+require_once __DIR__ . '/../InertiaTestCase.php';
 
 uses(InertiaTestCase::class);
 
@@ -292,4 +293,32 @@ it('renders the bridge shell with the shared head and an Inertia mount', functio
         'page' => ['component' => 'Capell/Page', 'props' => ['title' => 'Bridge customer content']],
     ])->render();
     expect($html)->toContain('<head', '<body', 'Bridge customer content', 'id="app"', 'Inertia title');
+});
+
+// Bug caught: Inertia adds "Vary: X-Inertia" to every public page, also on a site whose pages Blade draws, and the page
+// cache stores no page with a Vary it cannot serve. No page of such a site was ever stored.
+it('leaves the Vary header of a page Inertia did not draw alone', function (string $path, array $headers, array $vary): void {
+    Route::middleware([HandleInertiaRequests::class])->group(function (): void {
+        Route::get('/_test/blade', fn (): Response => response('<main>Blade</main>', 200, ['Content-Type' => 'text/html']));
+        Route::get('/_test/blade-varies', fn (): Response => response('<main>Blade</main>', 200, ['Content-Type' => 'text/html', 'Vary' => 'Accept-Language']));
+        Route::get('/_test/inertia-first-page', fn (): Response => response('<div id="app" data-page="{}"></div>', 200, ['Content-Type' => 'text/html']));
+        Route::get('/_test/data', fn (): Response => response('{}', 200, ['Content-Type' => 'application/json']));
+    });
+
+    expect(get($path, $headers)->baseResponse->getVary())->toBe($vary);
+})->with([
+    'a Blade page' => ['/_test/blade', [], []],
+    'a Blade page with its own Vary' => ['/_test/blade-varies', [], ['Accept-Language']],
+    'a Blade page asked for by Inertia' => ['/_test/blade', ['X-Inertia-Partial-Component' => 'Capell/Test'], ['X-Inertia']],
+    'the first page of an Inertia site' => ['/_test/inertia-first-page', [], ['X-Inertia']],
+    'an answer that is not a page' => ['/_test/data', [], ['X-Inertia']],
+]);
+
+it('keeps the Vary header on a HEAD request, whose answer does not show what drew the page', function (): void {
+    Route::middleware([HandleInertiaRequests::class])
+        ->get('/_test/head', fn (): Response => response('<div id="app" data-page="{}"></div>', 200, ['Content-Type' => 'text/html']));
+
+    $response = head('/_test/head')->assertOk();
+
+    expect($response->baseResponse->getVary())->toBe(['X-Inertia']);
 });

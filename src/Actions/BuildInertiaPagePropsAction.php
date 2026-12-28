@@ -7,6 +7,7 @@ namespace Capell\Inertia\Actions;
 use Capell\Api\Actions\BuildPublicPagePayloadAction;
 use Capell\Api\Actions\ValidatePublicLayoutPayloadBoundsAction;
 use Capell\Api\Data\PublicPagePayloadOptionsData;
+use Capell\Core\Actions\PublicRead\ResolvePublicPageTextAction;
 use Capell\Core\Data\PublicPageFieldsData;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Layout;
@@ -86,7 +87,7 @@ class BuildInertiaPagePropsAction
         return new PublicPageFieldsData(
             url: $pageUrl instanceof PageUrl ? $pageUrl->url : '/' . ltrim(request()->path(), '/'),
             title: $translation instanceof Translation ? $translation->title : null,
-            content: $translation instanceof Translation ? $translation->content : null,
+            content: $page instanceof Page ? ResolvePublicPageTextAction::run($page, $translation)->content : null,
             meta: $translation instanceof Translation ? (array) $translation->meta : [],
         );
     }

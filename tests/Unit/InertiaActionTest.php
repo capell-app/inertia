@@ -2,9 +2,11 @@
 
 declare(strict_types=1);
 
+use Capell\Core\Contracts\PublicRead\HidesPublicPageText;
 use Capell\Core\Models\Language;
 use Capell\Core\Models\Layout;
 use Capell\Core\Models\Page;
+use Capell\Core\Support\PublicRead\PublicPageTextRegistry;
 use Capell\Frontend\Data\FrontendRenderContextData;
 use Capell\Inertia\Actions\BuildInertiaPagePropsAction;
 use Capell\Inertia\Actions\RenderInertiaResponseAction;
@@ -18,7 +20,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
 
-require_once dirname(__DIR__) . '/InertiaTestCase.php';
+require_once __DIR__ . '/../InertiaTestCase.php';
 
 uses(InertiaTestCase::class);
 
@@ -87,6 +89,31 @@ it('keeps the layout graph in page props within the API bounds', function (): vo
     config()->set('capell-api.public_pages.max_layout_containers', 1);
 
     expect(BuildInertiaPagePropsAction::run($context)['page'])->not->toHaveKey('layout');
+});
+
+it("leaves a page's hidden text out of page props", function (): void {
+    $language = Language::factory()->create();
+    $page = Page::factory()->withTranslations($language, ['title' => 'Pruning roses', 'content' => '<p>Cut above a bud.</p>'])->create();
+    $page->setRelation('translation', $page->translations()->firstOrFail());
+
+    $context = new FrontendRenderContextData(page: $page, site: $page->site, language: $language, layout: null, theme: null);
+
+    expect(json_encode(BuildInertiaPagePropsAction::run($context)))->toContain('Pruning roses')->toContain('Cut above');
+
+    resolve(PublicPageTextRegistry::class)->register(new class implements HidesPublicPageText
+    {
+        public function key(): string
+        {
+            return 'test';
+        }
+
+        public function hidesPublicPageText(array $pages): array
+        {
+            return array_fill(0, count($pages), true);
+        }
+    });
+
+    expect(json_encode(BuildInertiaPagePropsAction::run($context)))->toContain('Pruning roses')->not->toContain('Cut above');
 });
 
 it('renders sanitized inertia responses through the action', function (): void {
