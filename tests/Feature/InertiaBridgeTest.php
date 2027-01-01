@@ -12,7 +12,6 @@ use Capell\Frontend\Data\FrontendRenderContextData;
 use Capell\Frontend\Support\Render\FrontendResponseRendererRegistry;
 use Capell\Frontend\Support\Routing\FrontendRouteMiddlewareRegistry;
 use Capell\Frontend\Support\State\FrontendState;
-use Capell\Inertia\Actions\BuildInertiaPagePropsAction;
 use Capell\Inertia\Actions\ResolveInertiaAdapterKeyAction;
 use Capell\Inertia\Actions\ResolveInertiaComponentNameAction;
 use Capell\Inertia\Actions\ResolveInertiaRootViewAction;
@@ -113,20 +112,6 @@ it('sanitizes root view and component config values', function (): void {
         ->and(ResolveInertiaComponentNameAction::run(' Capell/CustomPage '))->toBe('Capell/CustomPage')
         ->and(ResolveInertiaComponentNameAction::run('', 'Capell/Fallback'))->toBe('Capell/Fallback')
         ->and(resolve(HandleInertiaRequests::class)->rootView(request()))->toBe('capell-inertia::app');
-});
-
-it('uses a sanitized adapter key in public page props', function (): void {
-    config()->set('capell-inertia.adapter', ['invalid']);
-
-    $props = BuildInertiaPagePropsAction::run(new FrontendRenderContextData(
-        page: null,
-        site: null,
-        language: null,
-        layout: null,
-        theme: null,
-    ));
-
-    expect(data_get($props, 'runtime.adapter'))->toBe('vue');
 });
 
 it('uses sanitized root view and component values for public page rendering', function (): void {

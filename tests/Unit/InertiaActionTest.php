@@ -16,6 +16,7 @@ use Capell\Inertia\Actions\ResolveInertiaRootViewAction;
 use Capell\Inertia\Data\InertiaAdapterData;
 use Capell\Inertia\Support\InertiaAdapterRegistry;
 use Capell\Inertia\Tests\InertiaTestCase;
+use Capell\Tests\Fixtures\Models\User;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Symfony\Component\HttpFoundation\Response;
@@ -54,6 +55,7 @@ it('resolves configured inertia component names with a supplied fallback', funct
 
 it('builds public inertia page props without leaking authenticated user data', function (): void {
     config()->set('capell-inertia.adapter', ['invalid']);
+    auth()->setUser((new User)->forceFill(['id' => 71, 'name' => 'Signed In Editor', 'email' => 'signed-in@example.test']));
 
     $props = BuildInertiaPagePropsAction::run(new FrontendRenderContextData(
         page: null,
@@ -67,7 +69,8 @@ it('builds public inertia page props without leaking authenticated user data', f
         ->and(data_get($props, 'language.code'))->toBeNull()
         ->and(data_get($props, 'page'))->toBeArray()
         ->and($props)->not->toHaveKey('user')
-        ->and(data_get($props, 'auth'))->toBeNull();
+        ->and(data_get($props, 'auth'))->toBeNull()
+        ->and(json_encode($props, JSON_THROW_ON_ERROR))->not->toContain('Signed In Editor')->not->toContain('signed-in@example.test');
 });
 
 it('keeps the layout graph in page props within the API bounds', function (): void {
